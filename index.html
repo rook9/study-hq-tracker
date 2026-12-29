@@ -85,4 +85,7 @@ $("export").onclick=()=>{let a=document.createElement("a"),u=URL.createObjectURL
 $("import").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.chapters||!x.tasks||!x.backlog)throw 0;d=x;save();renderAll();renderChapters();alert("Backup imported.")}catch(err){alert("Invalid Study HQ 2.0 backup.")}};
 $("reset").onclick=()=>{if(confirm("Delete all Study HQ 2.0 data from this browser?")){d=fresh();save();renderAll();renderChapters();show("home")}};
 renderAll();renderChapters();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-</script></body></html>
+</script>
+<script src="./upgrade.js"></script>
+</body>
+</html>
