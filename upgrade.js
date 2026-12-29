@@ -38,18 +38,123 @@
     Chemistry:"https://jeeneetpyqs.com/jee-advanced/chapters/chemistry",
     Mathematics:"https://jeeneetpyqs.com/jee-advanced/chapters/mathematics"
   };
-  const trend = {
-    Main: {
-      Physics:["Current Electricity","Properties of Solids and Liquids","Motion in a Straight Line and Plane"],
-      Chemistry:["Coordination Compounds","Organic Chemistry: Basic Principles","Aldehydes, Ketones and Carboxylic Acids"],
-      Mathematics:["Coordinate Geometry","3D Geometry","Integrals"]
-    },
-    Advanced: {
-      Physics:["Heat and Thermodynamics","Geometrical Optics","Rotational Motion"],
-      Chemistry:["Aldehydes, Ketones and Carboxylic Acids","p-Block Elements","Coordination Compounds"],
-      Mathematics:["Probability","Matrices and Determinants","Limits, Continuity and Differentiability"]
-    }
-  };
+  
+const chapterBank = {
+  Physics: [
+    "Physics and Measurement",
+    "Kinematics",
+    "Laws of Motion",
+    "Work, Energy and Power",
+    "Rotational Motion",
+    "Gravitation",
+    "Properties of Solids and Liquids",
+    "Thermodynamics",
+    "Kinetic Theory of Gases",
+    "Oscillations",
+    "Waves",
+    "Electrostatics",
+    "Capacitance",
+    "Current Electricity",
+    "Magnetic Effects of Current and Magnetism",
+    "Electromagnetic Induction",
+    "Alternating Current",
+    "Electromagnetic Waves",
+    "Ray Optics",
+    "Wave Optics",
+    "Dual Nature of Matter and Radiation",
+    "Atoms",
+    "Nuclei",
+    "Electronic Devices",
+    "Experimental Skills"
+  ],
+
+  Chemistry: [
+    "Some Basic Concepts of Chemistry",
+    "Atomic Structure",
+    "Chemical Bonding and Molecular Structure",
+    "Chemical Thermodynamics",
+    "Solutions",
+    "Equilibrium",
+    "Redox Reactions",
+    "Electrochemistry",
+    "Chemical Kinetics",
+    "Classification of Elements and Periodicity",
+    "p-Block Elements",
+    "d- and f-Block Elements",
+    "Coordination Compounds",
+    "Purification and Characterisation of Organic Compounds",
+    "Some Basic Principles of Organic Chemistry",
+    "Hydrocarbons",
+    "Organic Compounds Containing Halogens",
+    "Organic Compounds Containing Oxygen",
+    "Organic Compounds Containing Nitrogen",
+    "Biomolecules",
+    "Principles Related to Practical Chemistry"
+  ],
+
+  Mathematics: [
+    "Sets",
+    "Relations and Functions",
+    "Complex Numbers and Quadratic Equations",
+    "Matrices and Determinants",
+    "Permutations and Combinations",
+    "Binomial Theorem",
+    "Sequences and Series",
+    "Limits and Continuity",
+    "Differentiability and Differentiation",
+    "Applications of Derivatives",
+    "Integral Calculus",
+    "Differential Equations",
+    "Coordinate Geometry",
+    "Straight Lines",
+    "Circles",
+    "Conic Sections",
+    "Three Dimensional Geometry",
+    "Vector Algebra",
+    "Statistics",
+    "Probability",
+    "Trigonometry"
+  ]
+};
+
+const highFrequency = {
+  Main: {
+    Physics: [
+      "Current Electricity",
+      "Properties of Solids and Liquids",
+      "Kinematics"
+    ],
+    Chemistry: [
+      "Coordination Compounds",
+      "Some Basic Principles of Organic Chemistry",
+      "Organic Compounds Containing Oxygen"
+    ],
+    Mathematics: [
+      "Coordinate Geometry",
+      "Three Dimensional Geometry",
+      "Integral Calculus"
+    ]
+  },
+
+  Advanced: {
+    Physics: [
+      "Thermodynamics",
+      "Ray Optics",
+      "Rotational Motion"
+    ],
+    Chemistry: [
+      "Organic Compounds Containing Oxygen",
+      "p-Block Elements",
+      "Coordination Compounds"
+    ],
+    Mathematics: [
+      "Probability",
+      "Matrices and Determinants",
+      "Limits and Continuity"
+    ]
+  }
+};
+
 
   const style = document.createElement("style");
   style.textContent = `
@@ -147,27 +252,92 @@
     </div>
   </section>`);
 
-  function renderPYQ() {
-    const exam = $("h30Exam").value === "JEE Main" ? "Main" : "Advanced";
-    const subject = $("h30Subject").value;
-    const year = $("h30Year").value;
-    const chapter = $("h30Chapter").value.trim().toLowerCase();
-    const items = trend[exam][subject].filter(x => !chapter || x.toLowerCase().includes(chapter));
-    $("h30Trend").innerHTML = `<b>${exam} · ${subject}: recurring high-frequency chapters</b>` +
-      (items.length ? items.map((x,i)=>`<div class="hq30-entry"><b>${i+1}. ${esc(x)}</b><div class="hq30-muted">Historical trend · check current syllabus before prioritising</div></div>`).join("") : `<div class="hq30-muted">No top-trend match. Open the full chapter-wise library below to search all chapters.</div>`);
-    const base = exam === "Main" ? mainLinks[subject] : advLinks[subject];
-    const links = [
-      ["Chapter-wise PYQs and solutions",base],
-      [year === "all" ? "Official year-wise paper archive" : `${year} official paper archive`, exam === "Main" ? "https://jeemain.nta.nic.in/" : "https://jeeadv.ac.in/archive.html"],
-      ["Full 2021–2026 chapter-wise weightage",exam === "Main" ? "https://jeeneetpyqs.com/jee-main/chapter-weightage" : "https://jeeneetpyqs.com/jee-advanced/chapter-weightage"]
-    ];
-    $("h30PyqLinks").innerHTML = links.map(([label,url])=>`<a class="hq30-link" href="${url}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`).join("");
-  }
-  ["h30Exam","h30Subject","h30Year"].forEach(id => $(id).addEventListener("change",renderPYQ));
-  $("h30Chapter").addEventListener("input",renderPYQ);
-  renderPYQ();
+  
+function renderPYQ() {
+  const exam = $("h30Exam").value === "JEE Main"
+    ? "Main" : "Advanced";
 
-  let remaining = 25*60, timer = null, running = false;
+  const subject = $("h30Subject").value;
+  const year = $("h30Year").value;
+  const chapter = $("h30Chapter").value.trim().toLowerCase();
+
+  const allChapters = chapterBank[subject];
+  const important = highFrequency[exam][subject];
+
+  const filtered = allChapters.filter(name =>
+    name.toLowerCase().includes(chapter)
+  );
+
+  const frequencyLabel = name =>
+    important.some(x =>
+      x.toLowerCase() === name.toLowerCase()
+    );
+
+  $("h30Trend").innerHTML = `
+    <div class="hq30-entry">
+      <b>${exam} · ${subject}</b>
+      <div class="hq30-muted">
+        ${filtered.length} chapters available ·
+        ${important.length} highlighted high-frequency chapters
+      </div>
+      <div class="hq30-muted">
+        ${exam === "Main"
+          ? "Reference: JEE Main 2027 syllabus"
+          : "Reference: JEE Advanced 2026 syllabus; check 2027 updates"}
+      </div>
+    </div>
+    ${filtered.map((name, i) => `
+      <div class="hq30-entry">
+        <div class="hq30-row">
+          <div>
+            <b>${i + 1}. ${esc(name)}</b>
+            <div class="hq30-muted">
+              ${frequencyLabel(name)
+                ? "★ High-frequency trend"
+                : "Complete syllabus chapter"}
+            </div>
+          </div>
+          <span class="hq30-pill">
+            ${frequencyLabel(name) ? "Priority" : "Included"}
+          </span>
+        </div>
+      </div>
+    `).join("")}
+    ${filtered.length ? "" :
+      `<div class="hq30-muted">No matching chapter found.</div>`}
+  `;
+
+  const base = exam === "Main"
+    ? mainLinks[subject]
+    : advLinks[subject];
+
+  const official = exam === "Main"
+    ? "https://jeemain.nta.nic.in/document/syllabus-2027/"
+    : "https://jeeadv.ac.in/syllabus.html";
+
+  const paperArchive = exam === "Main"
+    ? "https://jeemain.nta.nic.in/"
+    : "https://jeeadv.ac.in/archive.html";
+
+  const links = [
+    ["Chapter-wise PYQs and solutions", base],
+    ["Official syllabus", official],
+    [
+      year === "all"
+        ? "Official question paper archive"
+        : `${year} question paper archive`,
+      paperArchive
+    ]
+  ];
+
+  $("h30PyqLinks").innerHTML = links.map(([label, url]) =>
+    `<a class="hq30-link" href="${url}"
+       target="_blank" rel="noopener noreferrer">
+       ${esc(label)} ↗
+     </a>`
+  ).join("");
+}
+
   function showClock() {
     const m = Math.floor(remaining/60), s = remaining%60;
     $("h30Clock").textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
