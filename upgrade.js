@@ -339,8 +339,13 @@ function renderPYQ() {
 }
 
   function showClock() {
-    const m = Math.floor(remaining/60), s = remaining%60;
-    $("h30Clock").textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    ["h30Exam", "h30Subject", "h30Year"].forEach(id => {
+  $(id).addEventListener("change", renderPYQ);
+});
+
+$("h30Chapter").addEventListener("input", renderPYQ);
+
+renderPYQ();
   }
   function stopTimer() { if (timer) clearInterval(timer); timer=null; running=false; }
   function resetTimer() {
