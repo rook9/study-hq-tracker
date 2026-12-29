@@ -1,8 +1,10 @@
-const CACHE_NAME = "study-hq-v6";
+
+const CACHE_NAME = "study-hq-v7";
 
 const ASSETS = [
   "./",
   "./index.html",
+  "./upgrade.js",
   "./manifest.webmanifest"
 ];
 
