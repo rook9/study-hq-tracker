@@ -351,9 +351,12 @@ function showClock() {
 
 $("h30Chapter").addEventListener("input", renderPYQ);
 
-renderPYQ();
-  function stopTimer() { if (timer) clearInterval(timer); timer=null; running=false; }
-  function resetTimer() {
+try {
+  renderPYQ();
+} catch (error) {
+  $("h30Trend").innerHTML =
+    `<div class="hq30-entry">PYQ Error: ${esc(error.message)}</div>`;
+}
     stopTimer(); remaining = Number($("h30Duration").value)*60; showClock();
     $("h30TimerState").textContent = "Ready for a focus session";
   }
